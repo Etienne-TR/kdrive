@@ -18,6 +18,15 @@ in
 appimageTools.wrapType2 {
   inherit pname version src;
 
+  # kDrive ne se croit dans une AppImage que si APPIMAGE est défini : sans
+  # lui, il cherche ses fichiers (sync-exclude.lst…) hors de usr/bin et
+  # refuse de démarrer (« Unable to initialize ParmsDb »). Il s'en sert aussi
+  # comme commande à lancer (redirection de connexion, démarrage auto) :
+  # on lui donne le chemin de ce lanceur.
+  extraPreBwrapCmds = ''
+    export APPIMAGE="$0"
+  '';
+
   extraInstallCommands = ''
     install -Dm444 ${contents}/kDrive_client.desktop $out/share/applications/kDrive_client.desktop
     substituteInPlace $out/share/applications/kDrive_client.desktop \
